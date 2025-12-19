@@ -14,69 +14,82 @@ class VisualNode {
   }) : id = id ?? const Uuid().v4();
 
   factory VisualNode.fromJson(Map<String, dynamic> json) {
-    // Extract children safely
-    List<VisualNode> childrenNodes = [];
-    if (json.containsKey('children') && json['children'] is List) {
-      childrenNodes = (json['children'] as List)
-          .map((c) {
-            if (c is Map<String, dynamic>) {
-              return VisualNode.fromJson(c);
-            }
-            return null;
-          })
-          .whereType<VisualNode>()
-          .toList();
-    }
-    // Handle single child properties that are also nodes (e.g. child, body, appBar, leading, etc.)
-    // For the list of children, we usually treat them as a "children" property.
-    // However, some widgets like Scaffold have "body", "appBar".
-    // VisualNode simplifies this by treating EVERYTHING as properties, except explicit "children" lists?
-    // OR we recursively parse known widget-pointer properties.
-    // user request: "List<VisualNode> children" implies a tree structure.
-    // But for "child": {...} properties, we might keep them in properties as Maps OR pars them too?
-    // Let's stick to the User's example:
-    // "properties" map containing generic data, and "children" list.
-    // But wait, if type='scaffold', 'body' is a child node.
+    // 1. Extract ID correctly
+    final String? id = json['id'];
 
-    // Modification: To allow full reconstruction, we must keep non-list children in properties
-    // OR recursively parse them into a generic structure.
-    // The simplest way to start is to parse the standard JSON map, keeping "properties" as the map WITHOUT children,
-    // and "children" as the list of children.
+    // 2. Identify and separate properties
+    final Map<String, dynamic> finalProps = {};
+    final List<VisualNode> finalChildren = [];
 
-    final Map<String, dynamic> props = Map.from(json);
-    props.remove('type');
-    props.remove('children');
-
-    // Recursive search for other nested widgets in properties?
-    // For now, let's strictly follow the provided example which implies "children" list usage.
-    // If a widget has a "child" property, we will treat it as a property storage for now
-    // UNLESS we decide to traverse it.
-    // User Example:
-    /*
-      class VisualNode {
-        String type;
-        Map<String, dynamic> properties;
-        List<VisualNode> children;
-        ...
-        Map<String, dynamic> toJson() {
-           return { "type": type, ...properties, "children": children... };
+    json.forEach((key, value) {
+      if (key == 'id') return; // Handled
+      if (key == 'type') return; // Handled
+      if (key == 'children') {
+        // Main children list
+        if (value is List) {
+          finalChildren.addAll(value
+              .map((c) {
+                if (c is Map<String, dynamic>) return VisualNode.fromJson(c);
+                return null;
+              })
+              .whereType<VisualNode>()
+              .toList());
         }
+        return;
       }
-    */
+
+      // Check for nested widgets in properties
+      if (value is Map<String, dynamic> && value.containsKey('type')) {
+        // Nested single widget (e.g. body, child, appBar)
+        finalProps[key] = VisualNode.fromJson(value);
+      } else if (value is List && value.isNotEmpty) {
+        // Check if list of widgets (e.g. actions)
+        bool isWidgetList = value
+            .any((e) => e is Map<String, dynamic> && e.containsKey('type'));
+
+        if (isWidgetList) {
+          finalProps[key] = value.map((e) {
+            if (e is Map<String, dynamic> && e.containsKey('type')) {
+              return VisualNode.fromJson(e);
+            }
+            return e; // Keep primitives mixed in
+          }).toList();
+        } else {
+          finalProps[key] = value;
+        }
+      } else {
+        // Primitive or unknown property
+        finalProps[key] = value;
+      }
+    });
 
     return VisualNode(
+      id: id,
       type: json['type'] ?? 'unknown',
-      properties: props,
-      children: childrenNodes,
+      properties: finalProps,
+      children: finalChildren,
     );
   }
 
   Map<String, dynamic> toJson() {
     final map = <String, dynamic>{
-      'id': id, // Include ID for Editor tracking
+      'id': id,
       'type': type,
-      ...properties,
     };
+
+    // Serialize properties
+    properties.forEach((key, value) {
+      if (value is VisualNode) {
+        map[key] = value.toJson();
+      } else if (value is List) {
+        map[key] = value.map((e) {
+          if (e is VisualNode) return e.toJson();
+          return e;
+        }).toList();
+      } else {
+        map[key] = value;
+      }
+    });
 
     if (children.isNotEmpty) {
       map['children'] = children.map((c) => c.toJson()).toList();
@@ -88,25 +101,86 @@ class VisualNode {
   /// Helper to find a node by ID recursively
   VisualNode? findNode(String targetId) {
     if (id == targetId) return this;
+
+    // Search children
     for (var child in children) {
       final found = child.findNode(targetId);
       if (found != null) return found;
+    }
+
+    // Search properties (nested widgets)
+    for (var value in properties.values) {
+      if (value is VisualNode) {
+        final found = value.findNode(targetId);
+        if (found != null) return found;
+      } else if (value is List) {
+        for (var item in value) {
+          if (item is VisualNode) {
+            final found = item.findNode(targetId);
+            if (found != null) return found;
+          }
+        }
+      }
     }
     return null;
   }
 
   /// Helper to remove a node by ID recursively
   bool removeNode(String targetId) {
-    // Check if any direct child has the ID
+    // 1. Check main children
     final initialLength = children.length;
     children.removeWhere((c) => c.id == targetId);
     if (children.length < initialLength) return true;
 
-    // Recurse
+    // 2. Main children recurse
     for (var child in children) {
       if (child.removeNode(targetId)) return true;
     }
-    return false;
+
+    // 3. Properties check (and recurse)
+    bool removedStart = false;
+    properties.forEach((key, value) {
+      if (removedStart) return;
+
+      if (value is VisualNode) {
+        if (value.id == targetId) {
+          // Flag for removal ( handled below )
+        } else {
+          if (value.removeNode(targetId)) removedStart = true;
+        }
+      } else if (value is List) {
+        // List of widgets (e.g. actions)
+        final list = value;
+        final startLen = list.length;
+        list.removeWhere((e) => e is VisualNode && e.id == targetId);
+        if (list.length < startLen) {
+          removedStart = true;
+        } else {
+          // Recurse inside list items
+          for (var item in list) {
+            if (item is VisualNode && item.removeNode(targetId)) {
+              removedStart = true;
+              break;
+            }
+          }
+        }
+      }
+    });
+
+    // Handle property removal (keys)
+    final keysToRemove = <String>[];
+    properties.forEach((key, value) {
+      if (value is VisualNode && value.id == targetId) {
+        keysToRemove.add(key);
+      }
+    });
+
+    if (keysToRemove.isNotEmpty) {
+      for (var k in keysToRemove) properties.remove(k);
+      return true;
+    }
+
+    return removedStart;
   }
 
   VisualNode copyWith({
@@ -115,7 +189,7 @@ class VisualNode {
     List<VisualNode>? children,
   }) {
     return VisualNode(
-      id: id, // Keep ID
+      id: id,
       type: type ?? this.type,
       properties: properties ?? Map.from(this.properties),
       children: children ?? List.from(this.children),

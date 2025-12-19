@@ -133,9 +133,4 @@ class _MainInterfaceState extends State<MainInterface> {
         return const Dashboard();
     }
   }
-          ),
-        ],
-      ),
-    );
-  }
 }

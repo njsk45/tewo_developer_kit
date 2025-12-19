@@ -379,33 +379,40 @@ class SimpleMirai {
                       : null,
                 ))
             .toList();
-        widget = TabBar(
+
+        widget = _SafeTabBarWrapper(
           tabs: tabs,
-          labelColor:
-              _parseColor(json['labelColor'], context: context) ?? Colors.white,
-          unselectedLabelColor:
-              _parseColor(json['unselectedLabelColor'], context: context) ??
-                  Colors.grey,
-          indicatorColor:
-              _parseColor(json['indicatorColor'], context: context) ??
-                  Colors.blue,
+          json: json,
+          context: context,
         );
         break;
       case 'tabBarView':
         final children = json['children'] as List<dynamic>? ?? [];
-        widget = TabBarView(
-          children: children.map((c) {
-            return fromJson(c, context,
-                isEditMode: isEditMode,
-                isLayoutMode: isLayoutMode,
-                onContextMenu: onContextMenu,
-                onNavigate: onNavigate,
-                parentList: children,
-                indexInParent: children.indexOf(c),
-                parentJson: json,
-                propertyKey: 'children');
-          }).toList(),
-        );
+        widget = Builder(builder: (context) {
+          final controller = DefaultTabController.of(context);
+          if (controller != null && controller.length != children.length) {
+            return Center(
+              child: Text(
+                "TabBarView Mismatch: Configured for ${controller.length} pages, but found ${children.length}.",
+                style: const TextStyle(color: Colors.red),
+              ),
+            );
+          }
+
+          return TabBarView(
+            children: children.map((c) {
+              return fromJson(c, context,
+                  isEditMode: isEditMode,
+                  isLayoutMode: isLayoutMode,
+                  onContextMenu: onContextMenu,
+                  onNavigate: onNavigate,
+                  parentList: children,
+                  indexInParent: children.indexOf(c),
+                  parentJson: json,
+                  propertyKey: 'children');
+            }).toList(),
+          );
+        });
         break;
       default:
         widget = Card(
@@ -742,6 +749,102 @@ class SimpleMirai {
         case 'backup':
           iconData = Icons.backup;
           break;
+        case 'build':
+          iconData = Icons.build;
+          break;
+        case 'chat':
+          iconData = Icons.chat;
+          break;
+        case 'chatVector': // Alias
+        case 'chat_bubble':
+          iconData = Icons.chat_bubble;
+          break;
+        case 'home':
+          iconData = Icons.home;
+          break;
+        case 'search':
+          iconData = Icons.search;
+          break;
+        case 'add':
+          iconData = Icons.add;
+          break;
+        case 'create':
+        case 'edit':
+          iconData = Icons.edit;
+          break;
+        case 'delete':
+          iconData = Icons.delete;
+          break;
+        case 'save':
+          iconData = Icons.save;
+          break;
+        case 'close':
+          iconData = Icons.close;
+          break;
+        case 'done':
+        case 'check':
+          iconData = Icons.check;
+          break;
+        case 'image':
+          iconData = Icons.image;
+          break;
+        case 'camera':
+          iconData = Icons.camera_alt;
+          break;
+        case 'favorite':
+          iconData = Icons.favorite;
+          break;
+        case 'star':
+          iconData = Icons.star;
+          break;
+        case 'notifications':
+          iconData = Icons.notifications;
+          break;
+        case 'account_circle':
+          iconData = Icons.account_circle;
+          break;
+        case 'arrow_forward':
+          iconData = Icons.arrow_forward;
+          break;
+        case 'arrow_upward':
+          iconData = Icons.arrow_upward;
+          break;
+        case 'arrow_downward':
+          iconData = Icons.arrow_downward;
+          break;
+        case 'check_circle':
+          iconData = Icons.check_circle;
+          break;
+        case 'warning':
+          iconData = Icons.warning;
+          break;
+        case 'error':
+          iconData = Icons.error;
+          break;
+        case 'info':
+          iconData = Icons.info;
+          break;
+        case 'help':
+          iconData = Icons.help;
+          break;
+        case 'calendar_today':
+          iconData = Icons.calendar_today;
+          break;
+        case 'map':
+          iconData = Icons.map;
+          break;
+        case 'lock':
+          iconData = Icons.lock;
+          break;
+        case 'visibility':
+          iconData = Icons.visibility;
+          break;
+        case 'visibility_off':
+          iconData = Icons.visibility_off;
+          break;
+        case 'dashboard':
+          iconData = Icons.dashboard;
+          break;
         default:
           iconData = Icons.help;
       }
@@ -885,5 +988,53 @@ class _SelectableWrapperState extends State<_SelectableWrapper> {
     // Logic was here (Select-to-Drag and Layout Mode Safe Drop).
 
     return content;
+  }
+}
+
+class _SafeTabBarWrapper extends StatelessWidget
+    implements PreferredSizeWidget {
+  final List<Widget> tabs;
+  final Map<String, dynamic> json;
+  final BuildContext context;
+
+  const _SafeTabBarWrapper({
+    required this.tabs,
+    required this.json,
+    required this.context,
+  });
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kTextTabBarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = DefaultTabController.of(context);
+    if (controller != null && controller.length != tabs.length) {
+      return Container(
+        height: preferredSize.height,
+        color: Colors.red.withOpacity(0.1),
+        alignment: Alignment.center,
+        child: Text(
+          "Tab Mismatch: ${controller.length} vs ${tabs.length}",
+          style: const TextStyle(color: Colors.red, fontSize: 12),
+        ),
+      );
+    }
+
+    // We can access private static method provided it's in the same file.
+    // If Dart complains about accessibility, we will make _parseColor public.
+    return TabBar(
+      tabs: tabs,
+      labelColor:
+          SimpleMirai._parseColor(json['labelColor'], context: context) ??
+              Colors.white,
+      unselectedLabelColor: SimpleMirai._parseColor(
+              json['unselectedLabelColor'],
+              context: context) ??
+          Colors.grey,
+      indicatorColor:
+          SimpleMirai._parseColor(json['indicatorColor'], context: context) ??
+              Colors.blue,
+    );
   }
 }

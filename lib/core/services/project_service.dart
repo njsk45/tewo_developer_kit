@@ -85,7 +85,7 @@ class ProjectService extends ChangeNotifier {
         databaseInstruction: dbInstruction,
         interfaces: [],
       );
-      _projectPath = p.join(projectDir.path, '$name.json');
+      _projectPath = p.join(projectDir.path, '$name.tw');
 
       await saveProject();
       AppLogger.info("Project created successfully at $_projectPath");
@@ -130,8 +130,8 @@ class ProjectService extends ChangeNotifier {
 
       if (selectedDirectory != null) {
         final dirName = p.basename(selectedDirectory);
-        // We expect the project file to be named {dirName}.json inside that directory
-        final projectFilePath = p.join(selectedDirectory, '$dirName.json');
+        // We expect the project file to be named {dirName}.tw inside that directory
+        final projectFilePath = p.join(selectedDirectory, '$dirName.tw');
         final file = File(projectFilePath);
 
         if (await file.exists()) {

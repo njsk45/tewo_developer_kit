@@ -206,61 +206,13 @@ class _InterfaceEditorState extends State<InterfaceEditor> {
                       label: Text(iface.role),
                     ))
                 .toList(),
-            trailing: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "Interfaces",
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add),
-                        onPressed: () => _addInterface(context, projectService),
-                      ),
-                    ],
-                  ),
-                ),
-                const Divider(height: 1),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: project.interfaces.length,
-                    itemBuilder: (context, index) {
-                      final iface = project.interfaces[index];
-                      return ListTile(
-                        title: Text(iface.role),
-                        selected: _selectedInterface == iface,
-                        onTap: () {
-                          setState(() {
-                            _selectedInterface = iface;
-                            // Default to home or first available page
-                            _selectedPage = iface.pages.containsKey('home')
-                                ? 'home'
-                                : iface.pages.keys.first;
-                            _jsonController.text =
-                                _prettyPrint(iface.pages[_selectedPage]!);
-                            try {
-                              _rootNode = VisualNode.fromJson(
-                                  iface.pages[_selectedPage]!);
-                            } catch (e) {
-                              debugPrint("Error parsing node: $e");
-                              _rootNode = null;
-                            }
-                          });
-                        },
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete, size: 16),
-                          onPressed: () =>
-                              _deleteInterface(context, projectService, iface),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
+            trailing: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: IconButton(
+                icon: const Icon(Icons.add_circle_outline),
+                tooltip: "Add Interface",
+                onPressed: () => _addInterface(context, projectService),
+              ),
             ),
           ),
           const VerticalDivider(width: 1),
@@ -1628,28 +1580,38 @@ class _InterfaceEditorState extends State<InterfaceEditor> {
         onAdd: (role) {
           final newInterface = InterfaceDefinition(role: role, pages: {
             'home': {
+              "id": "363fac1c-c7df-490c-bd41-43393de8b416",
               "type": "defaultTabController",
               "length": 4,
               "child": {
+                "id": "06335319-c27b-4e19-b494-18075fe00a1b",
                 "type": "scaffold",
                 "backgroundColor": "#141118",
                 "appBar": {
+                  "id": "0b8b9142-0a35-4947-a2c7-9ef3e281ce60",
                   "type": "appBar",
                   "backgroundColor": "#211F26",
                   "title": {
+                    "id": "7e4b9a9a-34dc-4214-8129-1d68b0fe617a",
                     "type": "row",
                     "children": [
                       {
+                        "id": "7ad45c13-abc7-496a-bd17-7179e4f28377",
                         "type": "text",
-                        "data": "$role | Admin Desktop",
+                        "data": "Admin UI",
                         "style": {
                           "color": "#E6E1E5",
-                          "fontSize": 20,
+                          "fontSize": 18,
                           "fontWeight": "bold"
                         }
                       },
-                      {"type": "sizedBox", "width": 16},
                       {
+                        "id": "c55412bc-83d3-498e-a9ff-5d31e0309321",
+                        "type": "sizedBox",
+                        "width": 16
+                      },
+                      {
+                        "id": "081e2c88-a45a-4000-ad5e-0902142a5e79",
                         "type": "container",
                         "padding": {
                           "left": 8,
@@ -1663,49 +1625,69 @@ class _InterfaceEditorState extends State<InterfaceEditor> {
                           "border": {"color": "#4CAF50", "width": 1}
                         },
                         "child": {
+                          "id": "6556bf61-75e4-41ac-aae1-7e01b8a0bfeb",
                           "type": "text",
-                          "data": "ACTIVE",
-                          "style": {
-                            "color": "#4CAF50",
-                            "fontSize": 12,
-                            "fontWeight": "bold"
-                          }
+                          "data": "Active",
+                          "style": {"color": "#4CAF50", "fontSize": 10}
                         }
                       }
                     ]
                   },
                   "bottom": {
+                    "id": "3658306a-1679-4ff9-9e47-ab4479e7e43e",
                     "type": "tabBar",
                     "labelColor": "#D0BCFF",
                     "unselectedLabelColor": "#939094",
                     "indicatorColor": "#D0BCFF",
                     "tabs": [
                       {
+                        "id": "57774ff0-b54b-4be0-ad1f-a4ecb0c5e481",
                         "type": "tab",
-                        "text": "Main Menu",
-                        "icon": {"type": "icon", "icon": "menu"}
+                        "text": "Menu",
+                        "icon": {
+                          "id": "d21e93fa-e247-43f4-90d2-5fe322e01af5",
+                          "type": "icon",
+                          "icon": "menu"
+                        }
                       },
                       {
+                        "id": "c451e23d-fdab-4306-a65a-2b7844a18296",
                         "type": "tab",
                         "text": "Operations",
-                        "icon": {"type": "icon", "icon": "work"}
+                        "icon": {
+                          "id": "7f1618d5-8200-4e52-9630-33988f019a0b",
+                          "type": "icon",
+                          "icon": "work"
+                        }
                       },
                       {
+                        "id": "d2d94283-b5de-4aed-884b-87fa97b993ad",
                         "type": "tab",
-                        "text": "Stock / Inventory",
-                        "icon": {"type": "icon", "icon": "inventory"}
+                        "text": "Items",
+                        "icon": {
+                          "id": "e4891391-8062-47b0-afe3-32f259cfa5aa",
+                          "type": "icon",
+                          "icon": "inventory"
+                        }
                       },
                       {
+                        "id": "bf9273e6-4606-4d48-86dc-4c403447823a",
                         "type": "tab",
-                        "text": "Manager Tools",
-                        "icon": {"type": "icon", "icon": "adminPanelSettings"}
+                        "text": "Tools",
+                        "icon": {
+                          "id": "65942bed-0240-46a9-85d5-997324efa674",
+                          "type": "icon",
+                          "icon": "build"
+                        }
                       }
                     ]
                   },
                   "actions": [
                     {
+                      "id": "eec0ab89-6c78-4b82-b196-d8bfdf452ae9",
                       "type": "iconButton",
                       "icon": {
+                        "id": "1a145870-c4e3-46a7-8a29-d5a58481af31",
                         "type": "icon",
                         "icon": "logout",
                         "color": "#E6E1E5"
@@ -1713,26 +1695,10 @@ class _InterfaceEditorState extends State<InterfaceEditor> {
                       "onPressed": {}
                     },
                     {
+                      "id": "d887bcbb-8ade-4a71-b937-3e94f223582c",
                       "type": "iconButton",
                       "icon": {
-                        "type": "icon",
-                        "icon": "fullscreen",
-                        "color": "#E6E1E5"
-                      },
-                      "onPressed": {}
-                    },
-                    {
-                      "type": "iconButton",
-                      "icon": {
-                        "type": "icon",
-                        "icon": "update",
-                        "color": "#E6E1E5"
-                      },
-                      "onPressed": {}
-                    },
-                    {
-                      "type": "iconButton",
-                      "icon": {
+                        "id": "0f71602e-d404-4564-b664-1fbf8381289a",
                         "type": "icon",
                         "icon": "settings",
                         "color": "#E6E1E5"
@@ -1740,193 +1706,444 @@ class _InterfaceEditorState extends State<InterfaceEditor> {
                       "onPressed": {}
                     },
                     {
+                      "id": "8c589787-c0c1-4817-a189-c87c5d184a28",
                       "type": "iconButton",
                       "icon": {
+                        "id": "b5de4e6d-1f72-4d7f-aee1-e02fa4987378",
                         "type": "icon",
                         "icon": "infoOutline",
                         "color": "#E6E1E5"
                       },
                       "onPressed": {}
                     },
-                    {"type": "sizedBox", "width": 8}
+                    {
+                      "id": "969b78c5-c819-416e-8535-378e49ca8d23",
+                      "type": "sizedBox",
+                      "width": 8
+                    }
                   ]
                 },
                 "body": {
+                  "id": "cbac491f-5c2f-4746-89bc-837e43cddc85",
                   "type": "tabBarView",
                   "children": [
                     {
+                      "id": "a40cbc63-e58c-4823-891a-2f4abb31e0b4",
                       "type": "center",
                       "child": {
+                        "id": "42e91c09-9f41-4313-8306-beb7ff5e6fa4",
                         "type": "column",
                         "mainAxisAlignment": "center",
                         "children": [
                           {
+                            "id": "c2b66149-04e8-452d-a6f6-a1f0a8348f63",
                             "type": "expanded",
                             "child": {
+                              "id": "5bda0e1f-9a7e-4b5d-9299-4d881eec85b8",
                               "type": "center",
                               "child": {
-                                "type": "text",
-                                "data": "Welcome to TeWo-P",
-                                "style": {"fontSize": 34, "color": "#E6E1E5"}
-                              }
-                            }
-                          },
-                          {
-                            "type": "padding",
-                            "padding": {"all": 16},
-                            "child": {
-                              "type": "wrap",
-                              "spacing": 16,
-                              "runSpacing": 16,
-                              "alignment": "center",
-                              "children": [
-                                {
-                                  "type": "elevatedButton",
-                                  "child": {
-                                    "type": "row",
-                                    "mainAxisSize": "min",
-                                    "children": [
-                                      {
-                                        "type": "icon",
-                                        "icon": "settings",
-                                        "size": 32
+                                "id": "8e8a4656-2a33-48f6-946e-0a2562699a3c",
+                                "type": "padding",
+                                "padding": {"all": 16},
+                                "child": {
+                                  "id": "da1ab2d9-5cfc-4bfb-ba30-0bd97770ba26",
+                                  "type": "wrap",
+                                  "spacing": 16,
+                                  "runSpacing": 16,
+                                  "alignment": "center",
+                                  "children": [
+                                    {
+                                      "id":
+                                          "a5c079bc-c3b9-42b8-b2d3-6b3779d724dc",
+                                      "type": "elevatedButton",
+                                      "child": {
+                                        "id":
+                                            "ebb4f2c3-bd3a-4c0c-bac1-0550b5d92415",
+                                        "type": "row",
+                                        "mainAxisSize": "min",
+                                        "children": [
+                                          {
+                                            "id":
+                                                "6fce9df2-f907-475d-a057-19dac7c0fe32",
+                                            "type": "icon",
+                                            "icon": "settings",
+                                            "size": 32
+                                          },
+                                          {
+                                            "id":
+                                                "c2934d0f-6fa0-4ce5-ad21-fd2239b9f056",
+                                            "type": "sizedBox",
+                                            "width": 8
+                                          },
+                                          {
+                                            "id":
+                                                "5d108427-8dd2-4927-8542-11187723f4ec",
+                                            "type": "text",
+                                            "data": "Parameters",
+                                            "style": {"fontWeight": "bold"}
+                                          }
+                                        ]
                                       },
-                                      {"type": "sizedBox", "width": 8},
-                                      {
-                                        "type": "text",
-                                        "data": "Parameters",
-                                        "style": {"fontWeight": "bold"}
-                                      }
-                                    ]
-                                  },
-                                  "style": {
-                                    "padding": {
-                                      "horizontal": 32,
-                                      "vertical": 24
+                                      "style": {
+                                        "padding": {
+                                          "horizontal": 32,
+                                          "vertical": 24
+                                        },
+                                        "backgroundColor": "#2B2930",
+                                        "foregroundColor": "#E6E1E5"
+                                      },
+                                      "onPressed": {}
                                     },
-                                    "backgroundColor": "#2B2930",
-                                    "foregroundColor": "#E6E1E5"
-                                  },
-                                  "onPressed": {}
-                                },
-                                {
-                                  "type": "elevatedButton",
-                                  "child": {
-                                    "type": "row",
-                                    "mainAxisSize": "min",
-                                    "children": [
-                                      {
-                                        "type": "icon",
-                                        "icon": "person",
-                                        "size": 32
+                                    {
+                                      "id":
+                                          "31da911c-7bb7-47f5-8998-f21867e4ebb3",
+                                      "type": "elevatedButton",
+                                      "child": {
+                                        "id":
+                                            "8af61626-f3e8-4a17-b542-6d6bd060fc69",
+                                        "type": "row",
+                                        "mainAxisSize": "min",
+                                        "children": [
+                                          {
+                                            "id":
+                                                "a5190459-201c-4766-bdca-163d06e5f36e",
+                                            "type": "icon",
+                                            "icon": "person",
+                                            "size": 32
+                                          },
+                                          {
+                                            "id":
+                                                "3101570c-d08e-4db0-8f75-3d5f008cefc9",
+                                            "type": "sizedBox",
+                                            "width": 20
+                                          },
+                                          {
+                                            "id":
+                                                "ea236ab8-6aab-47d2-be04-9b95e81f5268",
+                                            "type": "text",
+                                            "data": "My Profile      ",
+                                            "style": {"fontWeight": "bold"}
+                                          }
+                                        ]
                                       },
-                                      {"type": "sizedBox", "width": 8},
-                                      {
-                                        "type": "text",
-                                        "data": "My Profile",
-                                        "style": {"fontWeight": "bold"}
-                                      }
-                                    ]
-                                  },
-                                  "style": {
-                                    "padding": {
-                                      "horizontal": 32,
-                                      "vertical": 24
+                                      "style": {
+                                        "padding": {
+                                          "horizontal": 32,
+                                          "vertical": 24
+                                        },
+                                        "backgroundColor": "#2B2930",
+                                        "foregroundColor": "#E6E1E5"
+                                      },
+                                      "onPressed": {}
                                     },
-                                    "backgroundColor": "#2B2930",
-                                    "foregroundColor": "#E6E1E5"
-                                  },
-                                  "onPressed": {}
-                                },
-                                {
-                                  "type": "elevatedButton",
-                                  "child": {
-                                    "type": "row",
-                                    "mainAxisSize": "min",
-                                    "children": [
-                                      {
-                                        "type": "icon",
-                                        "icon": "timerOff",
-                                        "size": 32
+                                    {
+                                      "id":
+                                          "8a76ddbd-9d25-4fc6-ad0e-8f9b01ffa5c3",
+                                      "type": "elevatedButton",
+                                      "child": {
+                                        "id":
+                                            "1d253d40-e4ca-43a9-beb7-8d19b37324ae",
+                                        "type": "row",
+                                        "mainAxisSize": "min",
+                                        "children": [
+                                          {
+                                            "id":
+                                                "778f6ada-77f3-45c5-8ce1-e76c659f791c",
+                                            "type": "icon",
+                                            "icon": "chat_bubble",
+                                            "size": 32
+                                          },
+                                          {
+                                            "id":
+                                                "c5a35b8b-f56d-4681-868c-4cc8edaea346",
+                                            "type": "sizedBox",
+                                            "width": 8
+                                          },
+                                          {
+                                            "id":
+                                                "dcac63bc-e96f-4c1c-b94b-c84f7d1a4161",
+                                            "type": "text",
+                                            "data": "Business Chat",
+                                            "style": {"fontWeight": "bold"}
+                                          }
+                                        ]
                                       },
-                                      {"type": "sizedBox", "width": 8},
-                                      {
-                                        "type": "text",
-                                        "data": "Set Idle",
-                                        "style": {"fontWeight": "bold"}
-                                      }
-                                    ]
-                                  },
-                                  "style": {
-                                    "padding": {
-                                      "horizontal": 32,
-                                      "vertical": 24
+                                      "style": {
+                                        "padding": {
+                                          "horizontal": 32,
+                                          "vertical": 24
+                                        },
+                                        "backgroundColor": "#2B2930",
+                                        "foregroundColor": "#E6E1E5"
+                                      },
+                                      "onPressed": {}
                                     },
-                                    "backgroundColor": "#2B2930",
-                                    "foregroundColor": "#E6E1E5"
-                                  },
-                                  "onPressed": {}
-                                },
-                                {
-                                  "type": "elevatedButton",
-                                  "child": {
-                                    "type": "row",
-                                    "mainAxisSize": "min",
-                                    "children": [
-                                      {
-                                        "type": "icon",
-                                        "icon": "logout",
-                                        "size": 32
+                                    {
+                                      "id":
+                                          "ee5fec50-091b-45fc-a740-f6f10adae5b9",
+                                      "type": "elevatedButton",
+                                      "child": {
+                                        "id":
+                                            "1df6c605-09b2-47ab-87be-0030829bc62f",
+                                        "type": "row",
+                                        "mainAxisSize": "min",
+                                        "children": [
+                                          {
+                                            "id":
+                                                "79ccab05-af2f-4460-a3e1-dce74dc55006",
+                                            "type": "icon",
+                                            "icon": "logout",
+                                            "size": 32
+                                          },
+                                          {
+                                            "id":
+                                                "b9f701e0-3977-4618-9afb-474c8b983247",
+                                            "type": "sizedBox",
+                                            "width": 8
+                                          },
+                                          {
+                                            "id":
+                                                "2f1cc1df-dded-4fd0-9e9c-0d46c423d80f",
+                                            "type": "text",
+                                            "data": "Logout",
+                                            "style": {"fontWeight": "bold"}
+                                          }
+                                        ]
                                       },
-                                      {"type": "sizedBox", "width": 8},
-                                      {
-                                        "type": "text",
-                                        "data": "Logout",
-                                        "style": {"fontWeight": "bold"}
-                                      }
-                                    ]
-                                  },
-                                  "style": {
-                                    "backgroundColor": "#F44336",
-                                    "foregroundColor": "#FFFFFF",
-                                    "padding": {
-                                      "horizontal": 32,
-                                      "vertical": 24
+                                      "style": {
+                                        "backgroundColor": "#F44336",
+                                        "foregroundColor": "#FFFFFF",
+                                        "padding": {
+                                          "horizontal": 32,
+                                          "vertical": 24
+                                        }
+                                      },
+                                      "onPressed": {}
                                     }
-                                  },
-                                  "onPressed": {}
+                                  ]
                                 }
-                              ]
-                            }
+                              }
+                            },
+                            "children": [
+                              {
+                                "id": "8e8a4656-2a33-48f6-946e-0a2562699a3c",
+                                "type": "padding",
+                                "padding": {"all": 16},
+                                "child": {
+                                  "id": "da1ab2d9-5cfc-4bfb-ba30-0bd97770ba26",
+                                  "type": "wrap",
+                                  "spacing": 16,
+                                  "runSpacing": 16,
+                                  "alignment": "center",
+                                  "children": [
+                                    {
+                                      "id":
+                                          "a5c079bc-c3b9-42b8-b2d3-6b3779d724dc",
+                                      "type": "elevatedButton",
+                                      "child": {
+                                        "id":
+                                            "ebb4f2c3-bd3a-4c0c-bac1-0550b5d92415",
+                                        "type": "row",
+                                        "mainAxisSize": "min",
+                                        "children": [
+                                          {
+                                            "id":
+                                                "6fce9df2-f907-475d-a057-19dac7c0fe32",
+                                            "type": "icon",
+                                            "icon": "settings",
+                                            "size": 32
+                                          },
+                                          {
+                                            "id":
+                                                "c2934d0f-6fa0-4ce5-ad21-fd2239b9f056",
+                                            "type": "sizedBox",
+                                            "width": 8
+                                          },
+                                          {
+                                            "id":
+                                                "5d108427-8dd2-4927-8542-11187723f4ec",
+                                            "type": "text",
+                                            "data": "Parameters",
+                                            "style": {"fontWeight": "bold"}
+                                          }
+                                        ]
+                                      },
+                                      "style": {
+                                        "padding": {
+                                          "horizontal": 32,
+                                          "vertical": 24
+                                        },
+                                        "backgroundColor": "#2B2930",
+                                        "foregroundColor": "#E6E1E5"
+                                      },
+                                      "onPressed": {}
+                                    },
+                                    {
+                                      "id":
+                                          "31da911c-7bb7-47f5-8998-f21867e4ebb3",
+                                      "type": "elevatedButton",
+                                      "child": {
+                                        "id":
+                                            "8af61626-f3e8-4a17-b542-6d6bd060fc69",
+                                        "type": "row",
+                                        "mainAxisSize": "min",
+                                        "children": [
+                                          {
+                                            "id":
+                                                "a5190459-201c-4766-bdca-163d06e5f36e",
+                                            "type": "icon",
+                                            "icon": "person",
+                                            "size": 32
+                                          },
+                                          {
+                                            "id":
+                                                "3101570c-d08e-4db0-8f75-3d5f008cefc9",
+                                            "type": "sizedBox",
+                                            "width": 8
+                                          },
+                                          {
+                                            "id":
+                                                "ea236ab8-6aab-47d2-be04-9b95e81f5268",
+                                            "type": "text",
+                                            "data": "My Profile",
+                                            "style": {"fontWeight": "bold"}
+                                          }
+                                        ]
+                                      },
+                                      "style": {
+                                        "padding": {
+                                          "horizontal": 32,
+                                          "vertical": 24
+                                        },
+                                        "backgroundColor": "#2B2930",
+                                        "foregroundColor": "#E6E1E5"
+                                      },
+                                      "onPressed": {}
+                                    },
+                                    {
+                                      "id":
+                                          "8a76ddbd-9d25-4fc6-ad0e-8f9b01ffa5c3",
+                                      "type": "elevatedButton",
+                                      "child": {
+                                        "id":
+                                            "1d253d40-e4ca-43a9-beb7-8d19b37324ae",
+                                        "type": "row",
+                                        "mainAxisSize": "min",
+                                        "children": [
+                                          {
+                                            "id":
+                                                "778f6ada-77f3-45c5-8ce1-e76c659f791c",
+                                            "type": "icon",
+                                            "icon": "timerOff",
+                                            "size": 32
+                                          },
+                                          {
+                                            "id":
+                                                "c5a35b8b-f56d-4681-868c-4cc8edaea346",
+                                            "type": "sizedBox",
+                                            "width": 8
+                                          },
+                                          {
+                                            "id":
+                                                "dcac63bc-e96f-4c1c-b94b-c84f7d1a4161",
+                                            "type": "text",
+                                            "data": "Set Idle",
+                                            "style": {"fontWeight": "bold"}
+                                          }
+                                        ]
+                                      },
+                                      "style": {
+                                        "padding": {
+                                          "horizontal": 32,
+                                          "vertical": 24
+                                        },
+                                        "backgroundColor": "#2B2930",
+                                        "foregroundColor": "#E6E1E5"
+                                      },
+                                      "onPressed": {}
+                                    },
+                                    {
+                                      "id":
+                                          "ee5fec50-091b-45fc-a740-f6f10adae5b9",
+                                      "type": "elevatedButton",
+                                      "child": {
+                                        "id":
+                                            "1df6c605-09b2-47ab-87be-0030829bc62f",
+                                        "type": "row",
+                                        "mainAxisSize": "min",
+                                        "children": [
+                                          {
+                                            "id":
+                                                "79ccab05-af2f-4460-a3e1-dce74dc55006",
+                                            "type": "icon",
+                                            "icon": "logout",
+                                            "size": 32
+                                          },
+                                          {
+                                            "id":
+                                                "b9f701e0-3977-4618-9afb-474c8b983247",
+                                            "type": "sizedBox",
+                                            "width": 8
+                                          },
+                                          {
+                                            "id":
+                                                "2f1cc1df-dded-4fd0-9e9c-0d46c423d80f",
+                                            "type": "text",
+                                            "data": "Logout",
+                                            "style": {"fontWeight": "bold"}
+                                          }
+                                        ]
+                                      },
+                                      "style": {
+                                        "backgroundColor": "#F44336",
+                                        "foregroundColor": "#FFFFFF",
+                                        "padding": {
+                                          "horizontal": 32,
+                                          "vertical": 24
+                                        }
+                                      },
+                                      "onPressed": {}
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
                           }
                         ]
                       }
                     },
                     {
+                      "id": "22dd8ac5-febf-4991-9b1b-f9ecfd106be9",
                       "type": "center",
                       "child": {
+                        "id": "5123e572-938f-421a-b4d7-4d82aabaa9f6",
                         "type": "text",
-                        "data": "Operations Module",
+                        "data": "Actions Module",
                         "style": {"color": "#E6E1E5"}
                       }
                     },
                     {
+                      "id": "818a44d5-652b-4c80-b944-7c713e38dabc",
                       "type": "center",
                       "child": {
+                        "id": "f90e3745-1e57-46f5-aa39-0a1dd5ec71e7",
                         "type": "text",
-                        "data": "Stock / Inventory Module",
+                        "data": "Items Module",
                         "style": {"color": "#E6E1E5"}
                       }
                     },
                     {
+                      "id": "e7b963a8-7217-47fb-b01e-e12b229c2b64",
                       "type": "center",
                       "child": {
+                        "id": "80bd61b0-416c-49b7-9359-aaa99eed2b6e",
                         "type": "wrap",
                         "spacing": 16,
                         "children": [
                           {
+                            "id": "9bba897b-40d3-4213-8e61-7ed889a9205b",
                             "type": "text",
-                            "data": "Manager Tools",
+                            "data": "Tools",
                             "style": {"color": "white"}
                           }
                         ]
